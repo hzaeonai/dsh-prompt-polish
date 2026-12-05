@@ -3,11 +3,11 @@
 <h1>Prompt Polish</h1>
 <p><strong>给 DeepSeek Harness 的对话输入框加一个润色按钮：用模型把随手写的草稿改写成更清晰、更具体的提示词。</strong></p>
 <p>
-  <a href="#quick-start"><img height="28" width="72" src="assets/stack-readme/zh-CN-start.svg" alt="快速开始"></a>
-  <a href="docs/DETAIL.md"><img height="28" width="72" src="assets/stack-readme/zh-CN-docs.svg" alt="使用指南"></a>
-  <a href="#license"><img height="28" width="111" src="assets/stack-readme/zh-CN-license.svg" alt="许可证 · MIT"></a>
+  <a href="#quick-start"><img height="32" width="95" src="assets/stack-readme/zh-CN-start.svg" alt="快速开始"></a>
+  <a href="docs/DETAIL.md"><img height="32" width="95" src="assets/stack-readme/zh-CN-docs.svg" alt="设计文档"></a>
 </p>
 <p>
+  <a href="LICENSE"><img height="20" width="85" src="assets/stack-readme/zh-CN-license.svg" alt="许可证 · MIT"></a>
   <img height="20" width="79" src="assets/stack-readme/zh-CN-version.svg" alt="版本 · 1.0.0">
 </p>
 </div>
@@ -16,7 +16,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/stack-readme/hero-dark.svg">
-    <img width="960" src="assets/stack-readme/hero.svg" alt="左侧是随手写的草稿，点模型选择器左侧的星芒按钮后，草稿在同一个输入框里改写成结构清晰的提示词">
+    <img width="960" src="assets/stack-readme/hero.svg" alt="左边是随口写的草稿，点模型选择器左侧的星芒按钮后，同一个输入框里变成结构清晰、约束明确的提示词。">
   </picture>
 </p>
 <!-- stack-readme:hero:end -->
@@ -92,14 +92,6 @@
 - 技术标识符、路径、命令、URL、代码、数字、专有名词逐字保留。
 - 保留原语言和原有的段落、列表、代码块结构。
 - 草稿过短时只做澄清，不编造上下文；只输出改写后的正文，不加解释和代码围栏。
-
-## 亮点
-
-- 按钮固定在模型选择器左侧，不占对话区，也不改变输入框原有布局
-- 两种模型路由：跟随当前会话，或固定供应商 + 模型 + 推理强度
-- 一次改写只调一次模型，不写会话记录、不新增消息或命令
-- 空草稿、正在发送、带引用芯片时自动禁用，避免误操作
-- 设置页的供应商与模型列表跟随 Harness 模型目录，新加的供应商自动可选
 
 ## 限制
 

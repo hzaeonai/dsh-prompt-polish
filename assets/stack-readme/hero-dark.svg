@@ -1,47 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" role="img" aria-labelledby="heroTitle heroDesc">
-<title id="heroTitle">Prompt Polish：输入框里的一句话，润色成可执行的提示词</title>
-<desc id="heroDesc">左侧是随手写的草稿，点模型选择器左侧的星芒按钮后，草稿在同一个输入框里被改写成结构清晰、约束明确的提示词。</desc>
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#0B0D12"/><stop offset="1" stop-color="#12151C"/>
-</linearGradient>
-<linearGradient id="spark" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#4F8CFF"/><stop offset=".52" stop-color="#7C5CFF"/><stop offset="1" stop-color="#C15CF0"/>
-</linearGradient>
-<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
-  <circle cx="2" cy="2" r="0.9" fill="#7C5CFF" fill-opacity="0.45"/>
-</pattern>
-</defs>
-<rect width="960" height="300" fill="url(#bg)"/>
-<rect width="960" height="300" fill="url(#dots)"/>
-<text x="38" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="#8A9099">输入框里的草稿</text>
-<text x="534" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="#8A9099">点一下星芒按钮之后</text>
-<g>
-<rect x="36" y="48" width="392" height="204" rx="18" fill="#15171E" stroke="#262A33" stroke-width="1"/>
-<rect x="56" y="64" width="86" height="20" rx="10" fill="#1E2129"/>
-<text x="66" y="78" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#9BA1AA">随手写的草稿</text>
-<text x="56" y="124" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="15" fill="#7A808A">帮我搞个能自动整理会议纪要的东西</text><text x="56" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="15" fill="#7A808A">越简单越好，能直接用的那种。</text>
-<line x1="36" y1="200" x2="428" y2="200" stroke="#24272F" stroke-width="1"/>
-<g transform="translate(70 226) scale(0.8333) translate(-12 -12)"><path d="M11.2 3.1c.36 0 .67.23.78.57l1.02 3.24a3.4 3.4 0 0 0 2.2 2.2l3.24 1.02a.79.79 0 0 1 0 1.52l-3.24 1.02a3.4 3.4 0 0 0-2.2 2.2l-1.02 3.24a.79.79 0 0 1-1.52 0l-1.02-3.24a3.4 3.4 0 0 0-2.2-2.2L4.2 11.65a.79.79 0 0 1 0-1.52l3.24-1.02a3.4 3.4 0 0 0 2.2-2.2l1.02-3.24a.79.79 0 0 1 .78-.57z" fill="url(#spark)"/><path d="M18.4 15.1c.23 0 .43.15.5.37l.5 1.6 1.6.5a.5.5 0 0 1 0 .95l-1.6.5-.5 1.6a.5.5 0 0 1-.95 0l-.5-1.6-1.6-.5a.5.5 0 0 1 0-.95l1.6-.5.5-1.6a.52.52 0 0 1 .45-.37z" fill="url(#spark)" opacity=".9"/></g>
-<text x="94" y="230" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="#9BA1AA">DeepSeek-V4.1-Flash · High</text>
-<path d="M258 224l5 5 5-5" fill="none" stroke="#6B7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="390" cy="226" r="15" fill="#4C7DF0"/>
-<path d="M390 232v-11m0 0-4.5 4.5M390 221l4.5 4.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- stack-readme:generated -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" aria-labelledby="title description">
+<title id="title">Before and after</title><desc id="description">随手写的草稿 → 润色后的提示词</desc>
+<rect x=".5" y=".5" width="959" height="319" rx="14" fill="#142138" stroke="#4A6489"/><defs><clipPath id="frame"><rect x="1" y="1" width="958" height="318" rx="13"/></clipPath></defs><g clip-path="url(#frame)" aria-hidden="true">
+<path d="M72 148h816" stroke="#4A6489" stroke-dasharray="3 8"/>
+<circle cx="466" cy="136" r="69" fill="none" stroke="#4A6489" stroke-dasharray="2 6"/>
+<g transform="translate(141 87) rotate(-9 147 74)">
+ <rect x="0" y="0" width="316" height="138" rx="10" fill="#22344F" stroke="#4A6489"/> <path d="M27 44h139" stroke="#ADBFDD" stroke-width="4" stroke-linecap="round"/><path d="M27 61h204" stroke="#ADBFDD" stroke-width="4" stroke-linecap="round"/><path d="M27 78h104" stroke="#ADBFDD" stroke-width="4" stroke-linecap="round"/><path d="M27 95h169" stroke="#ADBFDD" stroke-width="4" stroke-linecap="round"/>
 </g>
-<path d="M440 144H516" stroke="#39404D" stroke-width="1.6" stroke-dasharray="4 5" stroke-linecap="round" fill="none"/>
-<path d="M510 139l6 5-6 5" fill="none" stroke="#39404D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(480.0 110) scale(0.6667) translate(-12 -12)"><path d="M11.2 3.1c.36 0 .67.23.78.57l1.02 3.24a3.4 3.4 0 0 0 2.2 2.2l3.24 1.02a.79.79 0 0 1 0 1.52l-3.24 1.02a3.4 3.4 0 0 0-2.2 2.2l-1.02 3.24a.79.79 0 0 1-1.52 0l-1.02-3.24a3.4 3.4 0 0 0-2.2-2.2L4.2 11.65a.79.79 0 0 1 0-1.52l3.24-1.02a3.4 3.4 0 0 0 2.2-2.2l1.02-3.24a.79.79 0 0 1 .78-.57z" fill="url(#spark)"/><path d="M18.4 15.1c.23 0 .43.15.5.37l.5 1.6 1.6.5a.5.5 0 0 1 0 .95l-1.6.5-.5 1.6a.5.5 0 0 1-.95 0l-.5-1.6-1.6-.5a.5.5 0 0 1 0-.95l1.6-.5.5-1.6a.52.52 0 0 1 .45-.37z" fill="url(#spark)" opacity=".9"/></g>
-<text x="480.0" y="170" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="#8A9099" text-anchor="middle">一次改写</text>
-<g>
-<rect x="532" y="48" width="392" height="204" rx="18" fill="#15171E" stroke="#262A33" stroke-width="1"/>
-<rect x="552" y="64" width="53" height="20" rx="10" fill="#1E2129"/>
-<text x="562" y="78" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#9BA1AA">润色后</text>
-<text x="552" y="124" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="15" fill="#E8EAEE">请写一个脚本：把会议录音转成文字，</text><text x="552" y="148" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="15" fill="#E8EAEE">按发言人分段，每段输出议题、结论和待办，</text><text x="552" y="172" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="15" fill="#E8EAEE">结果保存成 Markdown。</text>
-<line x1="532" y1="200" x2="924" y2="200" stroke="#24272F" stroke-width="1"/>
-<circle cx="566" cy="226" r="19.0" fill="none" stroke="url(#spark)" stroke-width="1.2" opacity=".45"/><g transform="translate(566 226) scale(0.8333) translate(-12 -12)"><path d="M11.2 3.1c.36 0 .67.23.78.57l1.02 3.24a3.4 3.4 0 0 0 2.2 2.2l3.24 1.02a.79.79 0 0 1 0 1.52l-3.24 1.02a3.4 3.4 0 0 0-2.2 2.2l-1.02 3.24a.79.79 0 0 1-1.52 0l-1.02-3.24a3.4 3.4 0 0 0-2.2-2.2L4.2 11.65a.79.79 0 0 1 0-1.52l3.24-1.02a3.4 3.4 0 0 0 2.2-2.2l1.02-3.24a.79.79 0 0 1 .78-.57z" fill="url(#spark)"/><path d="M18.4 15.1c.23 0 .43.15.5.37l.5 1.6 1.6.5a.5.5 0 0 1 0 .95l-1.6.5-.5 1.6a.5.5 0 0 1-.95 0l-.5-1.6-1.6-.5a.5.5 0 0 1 0-.95l1.6-.5.5-1.6a.52.52 0 0 1 .45-.37z" fill="url(#spark)" opacity=".9"/></g>
-<text x="590" y="230" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="#9BA1AA">DeepSeek-V4.1-Flash · High</text>
-<path d="M754 224l5 5 5-5" fill="none" stroke="#6B7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="886" cy="226" r="15" fill="#4C7DF0"/>
-<path d="M886 232v-11m0 0-4.5 4.5M886 221l4.5 4.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(510 56) rotate(5 149 88)">
+ <rect x="0" y="0" width="321" height="168" rx="10" fill="#22344F" stroke="#4A6489"/>
+ <path d="M24 26v112" stroke="#92BDFE" stroke-width="3"/>
+ <path d="M42 35h115" stroke="#E7F0FF" stroke-width="4" stroke-linecap="round"/> <path d="M42 59h220" stroke="#ADBFDD" stroke-width="4" stroke-linecap="round"/><path d="M42 74h155" stroke="#ADBFDD" stroke-width="4" stroke-linecap="round"/>
+ <path d="M42 105h115" stroke="#E7F0FF" stroke-width="4" stroke-linecap="round"/> <path d="M42 129h211" stroke="#ADBFDD" stroke-width="4" stroke-linecap="round"/><path d="M42 144h165" stroke="#ADBFDD" stroke-width="4" stroke-linecap="round"/>
+</g>
+<path d="M466 87q4 42 45 49-41 7-45 49-5-42-45-49 40-7 45-49Z" fill="#92BDFE"/>
+<path d="M491 68q2 16 17 18-15 2-17 18-2-16-17-18 15-2 17-18Z" fill="#F4B982"/>
+
+<path d="M72 266h816" stroke="#4A6489"/>
+<g font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" fill="#E7F0FF"><text x="258" y="301.0" font-size="31" text-anchor="middle" font-weight="650">随手写的草稿</text><text x="702" y="301.0" font-size="31" text-anchor="middle" font-weight="650">润色后的提示词</text></g>
+<path d="M468 292h24m-8-8 8 8-8 8" fill="none" stroke="#92BDFE" stroke-width="2.5"/>
 </g>
 </svg>
