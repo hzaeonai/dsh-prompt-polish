@@ -3,20 +3,20 @@
 <h1>Prompt Polish</h1>
 <p><strong>给 DeepSeek Harness 的对话输入框加一个润色按钮：用模型把随手写的草稿改写成更清晰、更具体的提示词。</strong></p>
 <p>
-  <a href="#quick-start"><img height="32" width="95" src="assets/stack-readme/zh-CN-start.svg?v=2" alt="快速开始"></a>
-  <a href="docs/DETAIL.md"><img height="32" width="95" src="assets/stack-readme/zh-CN-docs.svg?v=2" alt="设计文档"></a>
+  <a href="#quick-start"><img height="32" width="95" src="assets/stack-readme/zh-CN-start-v2.svg" alt="快速开始"></a>
+  <a href="docs/DETAIL.md"><img height="32" width="95" src="assets/stack-readme/zh-CN-docs-v2.svg" alt="设计文档"></a>
 </p>
 <p>
-  <a href="LICENSE"><img height="20" width="85" src="assets/stack-readme/zh-CN-license.svg?v=2" alt="许可证 · MIT"></a>
-  <img height="20" width="79" src="assets/stack-readme/zh-CN-version.svg?v=2" alt="版本 · 1.0.0">
+  <a href="LICENSE"><img height="20" width="85" src="assets/stack-readme/zh-CN-license-v2.svg" alt="许可证 · MIT"></a>
+  <img height="20" width="79" src="assets/stack-readme/zh-CN-version-v2.svg" alt="版本 · 1.0.0">
 </p>
 </div>
 
 <!-- stack-readme:hero:start -->
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/stack-readme/hero-dark.svg?v=2">
-    <img width="960" src="assets/stack-readme/hero.svg?v=2" alt="左边是随口写的草稿，点模型选择器左侧的星芒按钮后，同一个输入框里变成结构清晰、约束明确的提示词。">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/stack-readme/hero-dark-v2.svg">
+    <img width="960" src="assets/stack-readme/hero-v2.svg" alt="左边是随口写的草稿，点模型选择器左侧的星芒按钮后，同一个输入框里变成结构清晰、约束明确的提示词。">
   </picture>
 </p>
 <!-- stack-readme:hero:end -->
