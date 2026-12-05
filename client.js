@@ -724,7 +724,7 @@ window.__ModuleLoader__.load({
                 disabled: saving,
                 style: {
                   padding: '7px 16px', borderRadius: 8, border: 'none',
-                  background: 'var(--dsw-alias-brand-primary)', color: '#ffffff',
+                  background: 'var(--dsw-alias-brand-primary)', color: 'var(--dsw-alias-label-primary-foreground)',
                   font: 'inherit', fontSize: 13, cursor: saving ? 'default' : 'pointer',
                   opacity: saving ? 0.6 : 1,
                 },
