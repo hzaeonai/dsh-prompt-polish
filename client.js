@@ -197,9 +197,14 @@ window.__ModuleLoader__.load({
           result: {
             mode: 'strict',
             typeSymbol: '@local/dsh-prompt-polish#PolishResult',
-            create: () => zod.object({ text: zod.string() }),
+            create: () => zod.object({ text: zod.string(), truncated: zod.boolean().optional() }),
             description: 'rewritten draft.',
-            jsonSchema: requestJson,
+            jsonSchema: {
+              type: 'object',
+              properties: { text: { type: 'string' }, truncated: { type: 'boolean' } },
+              required: ['text'],
+              additionalProperties: false,
+            },
           },
         },
         'promptPolish/getConfig': {
@@ -247,6 +252,9 @@ window.__ModuleLoader__.load({
         failed: 'Polish failed',
         emptyResult: 'The model returned no text',
         done: 'Prompt polished',
+        tooLong: 'The draft is longer than 12000 characters. Shorten it, then polish.',
+        truncated: 'The answer hit the model output limit. Switch model or shorten the draft.',
+        timedOut: 'The polish request timed out. Try again or shorten the draft.',
         sectionTitle: 'Prompt polish',
         settingsIntro: 'Choose which model rewrites the composer draft. Follow the Session model by default.',
         modeSession: 'Follow the Session model',
@@ -275,6 +283,9 @@ window.__ModuleLoader__.load({
         failed: '润色失败',
         emptyResult: '模型没有返回内容',
         done: '已润色',
+        tooLong: '草稿超过 12000 字，请先缩短再润色',
+        truncated: '输出达到模型输出上限被截断，换个模型或缩短草稿再试',
+        timedOut: '润色请求超时，请重试或缩短草稿',
         sectionTitle: '提示词润色',
         settingsIntro: '选择用哪个模型改写输入框草稿。默认跟随当前会话的模型。',
         modeSession: '跟随当前会话模型',
@@ -297,6 +308,11 @@ window.__ModuleLoader__.load({
     }
 
     const CHECK = 'M20 6 9 17l-5-5'
+
+    // Mirrors the Host guard: the same draft limit and the same wait before the
+    // control gives up on a request the model never answers.
+    const DRAFT_LIMIT = 12000
+    const REQUEST_TIMEOUT_MS = 90000
 
     // Navigation-sized sparkle: runs to the viewBox edges so it reads at the
     // same weight as the other 16px settings glyphs (the composer mark's
@@ -377,6 +393,8 @@ window.__ModuleLoader__.load({
       const [hover, setHover] = React.useState(false)
       const [message, setMessage] = React.useState('')
       const [done, setDone] = React.useState(false)
+      const [summary, setSummary] = React.useState('')
+      const [elapsed, setElapsed] = React.useState(0)
       const active = React.useRef(undefined)
 
       React.useEffect(() => () => {
@@ -384,6 +402,14 @@ window.__ModuleLoader__.load({
         active.current = undefined
         controller?.abort()
       }, [])
+
+      React.useEffect(() => {
+        if (!busy) return undefined
+        const startedAt = Date.now()
+        setElapsed(0)
+        const timer = setInterval(() => setElapsed(Math.round((Date.now() - startedAt) / 1000)), 1000)
+        return () => clearInterval(timer)
+      }, [busy])
 
       React.useEffect(() => {
         if (message === '') return undefined
@@ -402,14 +428,28 @@ window.__ModuleLoader__.load({
 
       const onClick = async () => {
         if (disabled) return
+        if (draft.length > DRAFT_LIMIT) {
+          setMessage(t('tooLong'))
+          return
+        }
         const controller = new AbortController()
         active.current = controller
         const before = draft
+        let timedOut = false
+        const timeout = setTimeout(() => {
+          timedOut = true
+          controller.abort()
+        }, REQUEST_TIMEOUT_MS)
         setBusy(true)
         setMessage('')
         setDone(false)
+        setSummary('')
         try {
           const result = await refine({ text: before, selection }, controller.signal)
+          if (timedOut) {
+            setMessage(t('timedOut'))
+            return
+          }
           if (controller.signal.aborted) return
           if (result === undefined || result === null || result.ok !== true) {
             setMessage(result?.error?.message ?? t('failed'))
@@ -420,19 +460,26 @@ window.__ModuleLoader__.load({
             setMessage(t('emptyResult'))
             return
           }
+          if (result.value?.truncated === true) {
+            setMessage(t('truncated'))
+            return
+          }
           inputActions.setDraft(text)
+          setSummary(`${t('done')} · ${before.length} → ${text.length}`)
           setDone(true)
         } catch (error) {
-          if (!controller.signal.aborted) setMessage(error?.message ?? t('failed'))
+          if (timedOut) setMessage(t('timedOut'))
+          else if (!controller.signal.aborted) setMessage(error?.message ?? t('failed'))
         } finally {
+          clearTimeout(timeout)
           if (active.current === controller) active.current = undefined
           setBusy(false)
         }
       }
 
-      const tooltip = busy ? t('busy') : message !== ''
+      const tooltip = busy ? `${t('busy')}${elapsed > 0 ? ` ${elapsed}s` : ''}` : message !== ''
         ? `${t('failed')}: ${message}`
-        : draft.trim() === '' ? t('empty') : blocked ? t('blocked') : phase !== 'plain' ? t('locked') : done ? t('done') : t('label')
+        : draft.trim() === '' ? t('empty') : blocked ? t('blocked') : phase !== 'plain' ? t('locked') : done ? summary : t('label')
 
       const color = message !== ''
         ? 'var(--dsw-alias-state-error-primary)'
@@ -519,6 +566,17 @@ window.__ModuleLoader__.load({
       return Array.isArray(efforts) ? efforts : []
     }
 
+    // The catalog only changes when the profile does, so one answered request
+    // serves every later visit to this Settings page.
+    let catalogCache
+
+    async function loadCatalogOnce(loadCatalog) {
+      if (catalogCache !== undefined) return catalogCache
+      const result = await loadCatalog()
+      if (result !== undefined && result !== null && result.ok === true) catalogCache = result
+      return result
+    }
+
     /**
      * The plugin's Settings page: follow the Session model or pin one route.
      * @param props - locale, the three Host calls, and the Settings shell's close.
@@ -541,8 +599,10 @@ window.__ModuleLoader__.load({
         let cancelled = false
         ;(async () => {
           try {
-            const config = await loadConfig()
-            const catalog = await loadCatalog()
+            const [config, catalog] = await Promise.all([
+              loadConfig(),
+              loadCatalogOnce(loadCatalog).catch(() => null),
+            ])
             if (cancelled) return
             if (config === undefined || config === null || config.ok !== true) {
               throw new Error(config?.error?.message ?? t('loadFailed'))

@@ -25,6 +25,18 @@ const SYSTEM_PROMPT = [
 /** Name of the prototype descriptor the Typert Gateway reads for this service. */
 const REMOTE_METHOD_DESCRIPTOR = '@deepseek-ai/dsh-typert-protocol/remote-methods'
 
+/**
+ * Longest draft the polish route accepts.
+ *
+ * A rewrite costs roughly as many output tokens as the draft has input tokens,
+ * so an unbounded draft turns one click into a very long generation that the
+ * composer cannot show and the user did not ask to wait for.
+ */
+const DRAFT_LIMIT = 12000
+
+/** Longest upstream failure text kept in the message the browser shows. */
+const FAILURE_LIMIT = 300
+
 /** Cordis service key and Remote namespace of this plugin. */
 const SERVICE_KEY = 'promptPolish'
 
@@ -54,15 +66,54 @@ function buildUserMessage(text) {
 }
 
 /**
- * Remove a fence the model may still wrap the whole answer in.
+ * Remove the wrappers a model adds even when asked not to: one fence around
+ * the whole answer (with or without an info string, and with a closing fence
+ * that lost its newline), and one leading label line such as "润色后：".
  * @param {string} output - raw model text.
  * @returns trimmed rewritten draft.
  */
 function stripWrapper(output) {
   let text = output.trim()
-  const fence = /^```[^\n]*\n([\s\S]*?)\n```$/.exec(text)
+  // A fence whose opening and closing markers enclose everything: the model
+  // sometimes leaves the draft itself fenced, so only the outer pair goes.
+  const fence = /^```[^\n]*\n([\s\S]*?)\n?```\s*$/.exec(text)
   if (fence !== null) text = fence[1].trim()
+  // "Polished prompt:" / "润色后：" style prefaces carry no draft content.
+  const label = /^(?:polished|rewritten|improved|revised|prompt|润色后|润色结果|改写后|优化后)[^\n:：]{0,8}[:：]\s*/i
+  text = text.replace(label, '').trim()
   return text
+}
+
+/**
+ * Turn one upstream failure into a message worth showing in a tooltip.
+ * @param {{ message?: unknown, kind?: unknown } | undefined} failure - finish reason failure.
+ * @returns short single-line message.
+ */
+function describeFailure(failure) {
+  const raw = typeof failure?.message === 'string' ? failure.message : ''
+  const oneLine = raw.replace(/\s+/g, ' ').trim()
+  if (oneLine === '') return 'The polish request failed.'
+  return oneLine.length > FAILURE_LIMIT ? `${oneLine.slice(0, FAILURE_LIMIT)}…` : oneLine
+}
+
+/**
+ * Read one stored field.
+ *
+ * A plugin receives its row configuration as the live schema snapshot: every
+ * `.volatile()` field is a small accessor object rather than the plain value
+ * the profile file holds, so a raw read would always miss the stored route.
+ * @param {unknown} value - candidate value.
+ * @returns the plain value inside the accessor, or the value itself.
+ */
+function readValue(value) {
+  if (typeof value === 'object' && value !== null && typeof value.get === 'function') {
+    try {
+      return value.get()
+    } catch {
+      return value
+    }
+  }
+  return value
 }
 
 /**
@@ -71,7 +122,8 @@ function stripWrapper(output) {
  * @returns trimmed string, or an empty string.
  */
 function textOf(value) {
-  return typeof value === 'string' ? value.trim() : ''
+  const plain = readValue(value)
+  return typeof plain === 'string' ? plain.trim() : ''
 }
 
 /**
@@ -143,16 +195,20 @@ export class PromptPolishService {
    * Rewrite one composer draft without adding a Session event.
    * @param {{ text?: string, selection?: object }} draft - draft text and the Session's current model selection.
    * @param {AbortSignal} [signal] - Client cancellation.
-   * @returns {Promise<{ text: string }>} the rewritten draft.
+   * @returns {Promise<{ text: string, truncated: boolean }>} the rewritten draft.
    */
   async refine(draft, signal) {
     const text = typeof draft?.text === 'string' ? draft.text : ''
     if (text.trim() === '') throw new Error('The composer draft is empty.')
+    if (text.length > DRAFT_LIMIT) {
+      throw new Error(`The draft is longer than ${DRAFT_LIMIT} characters. Shorten it, then polish.`)
+    }
     signal?.throwIfAborted?.()
 
     const route = this.resolveRoute(draft?.selection)
     let output = ''
     let failure
+    let truncated = false
 
     const stream = this.ctx.llm.stream({
       provider: route.provider,
@@ -165,15 +221,16 @@ export class PromptPolishService {
 
     for await (const chunk of stream) {
       if (chunk?.type === 'text-delta') output += chunk.text
-      else if (chunk?.type === 'finish' && (chunk.reason?.kind === 'error' || chunk.reason?.kind === 'aborted')) {
-        failure = chunk.reason.failure
+      else if (chunk?.type === 'finish') {
+        if (chunk.reason?.kind === 'error' || chunk.reason?.kind === 'aborted') failure = chunk.reason.failure
+        else if (chunk.reason?.kind === 'length') truncated = true
       }
     }
 
-    if (failure !== undefined) throw new Error(failure.message)
+    if (failure !== undefined) throw new Error(describeFailure(failure))
     const polished = stripWrapper(output)
     if (polished === '') throw new Error('The model returned no text.')
-    return { text: polished }
+    return { text: polished, truncated }
   }
 }
 
