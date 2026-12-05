@@ -122,4 +122,4 @@ docs/DETAIL.md      设计文档
 
 ## 许可证
 
-项目在 [`package.json`](package.json) 中声明：**MIT**。仓库未附独立许可证文件。
+[MIT](LICENSE)
