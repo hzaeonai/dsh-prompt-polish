@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Prompt polish",
+    "description": "Adds one button beside the model selector that rewrites the composer draft into a clearer prompt. The route is set in Settings → Prompt polish: follow the Session model (default) or pin a provider and model.",
+    "detail": "docs/DETAIL.md"
+  }
+}

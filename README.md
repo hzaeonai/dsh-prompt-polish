@@ -1,0 +1,125 @@
+<!-- stack-readme:masthead -->
+<div align="center">
+<h1>Prompt Polish</h1>
+<p><strong>给 DeepSeek Harness 的对话输入框加一个润色按钮：用模型把随手写的草稿改写成更清晰、更具体的提示词。</strong></p>
+<p>
+  <a href="#quick-start"><img height="28" width="72" src="assets/stack-readme/zh-CN-start.svg" alt="快速开始"></a>
+  <a href="docs/DETAIL.md"><img height="28" width="72" src="assets/stack-readme/zh-CN-docs.svg" alt="使用指南"></a>
+  <a href="#license"><img height="28" width="111" src="assets/stack-readme/zh-CN-license.svg" alt="许可证 · MIT"></a>
+</p>
+<p>
+  <img height="20" width="79" src="assets/stack-readme/zh-CN-version.svg" alt="版本 · 1.0.0">
+</p>
+</div>
+
+<!-- stack-readme:hero:start -->
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/stack-readme/hero-dark.svg">
+    <img width="960" src="assets/stack-readme/hero.svg" alt="左侧是随手写的草稿，点模型选择器左侧的星芒按钮后，草稿在同一个输入框里改写成结构清晰的提示词">
+  </picture>
+</p>
+<!-- stack-readme:hero:end -->
+
+<a name="quick-start"></a>
+
+## 快速开始
+
+### 让 Agent 安装（推荐）
+
+先在 Agent 中打开这个项目的文件夹，或附上项目 ZIP，再发送下面这段话。
+
+```text
+请帮我安装这个项目到 DeepSeek Harness：Prompt Polish。
+先核对安装说明和我当前的环境，保留已有配置。安装后验证是否可用，告诉我在哪里打开或怎么调用。
+```
+
+### 手动安装与使用
+
+**环境**：DeepSeek Harness Desktop 0.2.2-rc.5 实测；能访问任意一个已配置的模型供应商即可。
+
+1. 把仓库放在本机一个固定位置（或解压 ZIP），得到插件目录，例如 `/path/to/dsh-prompt-polish`。
+2. 在 `~/.dsh/profiles/desktop/package.json` 里登记本地依赖与 bundle，保留已有的其他条目：
+
+   ```json
+   {
+     "dependencies": {
+       "@local/dsh-prompt-polish": "link:/path/to/dsh-prompt-polish"
+     },
+     "dsh": {
+       "profile": {
+         "bundles": ["...", "@local/dsh-prompt-polish"]
+       }
+     }
+   }
+   ```
+
+3. 在同一目录的 `cordis.patch.yml` 末尾加插件行。三个字段留空就是「跟随当前会话模型」：
+
+   ```yaml
+   - id: prompt-polish
+     name: '@local/dsh-prompt-polish'
+     config:
+       provider: ''
+       model: ''
+       reasoningEffort: ''
+   ```
+
+4. 依赖还没链接时，在 profile 目录执行 `pnpm install`，然后重载 Harness。输入框的模型选择器左侧会多出星芒按钮。
+
+**你会得到** · 点一下按钮，输入框里的草稿原地换成更清晰的版本，可以直接发送，也可以继续改。
+
+## 使用
+
+1. 在输入框里写下你的需求，先不用管措辞。
+2. 点模型选择器左侧的星芒按钮：按钮转圈，随后草稿原地替换，按钮短暂显示绿色对勾。
+3. 不满意就直接继续编辑，或者再点一次。
+
+按钮在下面几种情况下不可用，悬停会说明原因：草稿为空、草稿正在发送或排队、草稿里带有引用芯片或已声明的斜杠命令。改写失败时按钮变红，悬停可以看到失败原因，6 秒后恢复。
+
+## 选择模型
+
+入口在 **设置 → 提示词润色**，两种模式：
+
+- **跟随当前会话模型（默认）**：每次润色都用当前对话正在使用的模型，会话里切换模型后自动跟着变。
+- **固定使用指定模型**：所有对话的润色都走同一个供应商 + 模型，可以另选推理强度。
+
+下拉列表来自 Harness 的模型目录，所以在 **设置 → 模型** 里加过的供应商都会出现；想用新的供应商或自定义 baseURL，先去那里添加，插件会自动列出来。保存后立即生效，配置写进 profile 的 `cordis.patch.yml` 中本插件行的 `config`，手改那段 YAML 同样有效。
+
+## 改写规则
+
+- 只改表达、不改意图，不添加草稿没有提出的需求或事实。
+- 技术标识符、路径、命令、URL、代码、数字、专有名词逐字保留。
+- 保留原语言和原有的段落、列表、代码块结构。
+- 草稿过短时只做澄清，不编造上下文；只输出改写后的正文，不加解释和代码围栏。
+
+## 亮点
+
+- 按钮固定在模型选择器左侧，不占对话区，也不改变输入框原有布局
+- 两种模型路由：跟随当前会话，或固定供应商 + 模型 + 推理强度
+- 一次改写只调一次模型，不写会话记录、不新增消息或命令
+- 空草稿、正在发送、带引用芯片时自动禁用，避免误操作
+- 设置页的供应商与模型列表跟随 Harness 模型目录，新加的供应商自动可选
+
+## 限制
+
+- 改写是整段替换：草稿里的引用芯片（文件、目录、会话引用）会被一并移除，所以含芯片时按钮直接禁用。
+- 一次改写走一遍当前模型的流式接口，长草稿的耗时取决于模型；请求期间按钮禁用，切换会话会取消请求。
+- 没有任何可用模型路由时（默认模型未配置、又没选固定模型），请求会返回明确的错误提示。
+
+## 结构
+
+```text
+index.js            Host 半边：Typert Remote 服务 promptPolish（refine / getConfig）与模型路由
+client.js           浏览器半边：输入框按钮 + 设置页
+cordis.patch.yml    插件行声明
+locale/en.json      插件列表里的英文标题与描述
+locale/zh.json      插件列表里的中文标题与描述
+docs/DETAIL.md      设计文档
+```
+
+<a name="license"></a>
+
+## 许可证
+
+项目在 [`package.json`](package.json) 中声明：**MIT**。仓库未附独立许可证文件。

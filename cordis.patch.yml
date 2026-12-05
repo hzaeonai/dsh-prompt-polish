@@ -1,0 +1,4 @@
+- insert:
+    - id: prompt-polish
+      name: '@local/dsh-prompt-polish'
+      config: {}
