@@ -109,7 +109,7 @@ https://github.com/hzaeonai/dsh-prompt-polish
 
 ## 开发与测试
 
-仓库自带冒烟测试，覆盖 Host 侧的改写流程（不越权设置输出上限、围栏与标签剥离、截断标记、错误清洗、长度上限、空草稿、取消）与浏览器半边的模块加载：
+仓库自带 12 项冒烟测试，覆盖 Host 侧的改写流程（不越权设置输出上限、围栏与标签剥离、截断标记、错误清洗、长度上限、空草稿、取消），以及浏览器半边的模块加载和 5 秒撤回窗口：
 
 ```sh
 node --test test/     # 或 pnpm test
@@ -124,7 +124,7 @@ cordis.patch.yml    插件行声明
 locale/en.json      插件列表里的英文标题与描述
 locale/zh.json      插件列表里的中文标题与描述
 docs/DETAIL.md      设计文档
-test/               node --test 冒烟测试（Host 服务 + 浏览器模块加载）
+test/               node --test 冒烟测试（Host 改写流程 + 浏览器模块与撤回窗口）
 ```
 
 <a name="license"></a>
