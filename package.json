@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-prompt-polish",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Rewrite the composer draft into a clearer prompt from one button beside the model selector",
   "type": "module",

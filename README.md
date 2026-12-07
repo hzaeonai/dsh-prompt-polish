@@ -8,7 +8,7 @@
 </p>
 <p>
   <a href="LICENSE"><img height="20" width="85" src="assets/stack-readme/zh-CN-license-v2.svg" alt="许可证 · MIT"></a>
-  <img height="20" width="79" src="assets/stack-readme/zh-CN-version-v4.svg" alt="版本 · 1.2.0">
+  <img height="20" width="79" src="assets/stack-readme/zh-CN-version-v5.svg" alt="版本 · 1.2.1">
 </p>
 </div>
 
@@ -74,7 +74,7 @@ https://github.com/hzaeonai/dsh-prompt-polish
 
 1. 在输入框里写下你的需求，先不用管措辞。
 2. 点模型选择器左侧的星芒按钮：按钮转圈并显示已等待的秒数，随后草稿原地替换。
-3. 改写结果出现后的 5 秒内，按钮变成带倒计时圆环的「撤回」：点一下就把草稿还原成润色前的样子；不管它，5 秒后按钮自己变回星芒。
+3. 改写结果出现后的 5 秒内，按钮变成「撤回」——一个与原生命令图标同粗细的撤销箭头，并随着剩余时间慢慢变淡。点一下就把草稿还原成润色前的样子；不管它，5 秒后按钮自己变回星芒。
 4. 撤回之后，或者倒计时结束之后，都可以再点一次润色下一轮。悬停按钮能看到「已润色 · 原字数 → 新字数 · Ns 内可撤回」。
 
 按钮在下面几种情况下不可用，悬停会说明原因：草稿为空、草稿正在发送或排队、草稿里带有引用芯片或已声明的斜杠命令。改写失败时按钮变红，悬停可以看到失败原因，6 秒后恢复。

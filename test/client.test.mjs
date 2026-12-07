@@ -27,9 +27,9 @@ test('the browser half registers one module and builds its API', () => {
 // checked at the source instead of being imported as a module.
 test('offers undo for five seconds after a rewrite', () => {
   assert.match(source, /const UNDO_WINDOW_MS = 5000\b/)
-  // The ring transition lasts exactly the window, so the countdown and the
-  // button state change together.
-  assert.match(source, /stroke-dashoffset \$\{UNDO_WINDOW_MS\}ms linear/)
+  // The caret fade lasts exactly the window, so its strength and the button
+  // state change together.
+  assert.match(source, /opacity \$\{UNDO_WINDOW_MS\}ms linear/)
   assert.match(source, /expireAt: Date\.now\(\) \+ UNDO_WINDOW_MS/)
 })
 

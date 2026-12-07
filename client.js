@@ -362,37 +362,35 @@ window.__ModuleLoader__.load({
         }) : null))
     }
 
-    // Undo caret plus a countdown ring: the ring empties over the window, so the
-    // remaining time is visible without a permanent caption.
-    const UNDO_ARROW = 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H9'
+    // Undo caret: the same open, thin stroke as the other composer glyphs, so
+    // the control keeps reading as a DSH button instead of a coloured badge.
+    const UNDO_ARROW = 'M9 5 4 9l5 4M4 9h9.4a4.3 4.3 0 0 1 0 8.6H10'
 
     /**
-     * The undo mark with its countdown ring.
+     * The undo glyph at composer-icon weight.
      *
-     * The ring is driven by a CSS transition set one frame after mount. An
-     * SMIL `animate` would not do: its default `begin="0s"` refers to the
-     * document timeline, so an element inserted seconds later finishes the
-     * animation immediately instead of counting down.
+     * `fading` starts a linear fade that lasts exactly the window, so the
+     * caret itself shows the time draining away; no second graphic competes
+     * with it inside the 26px hit area. A CSS transition does the work — an
+     * SMIL `animate` would jump straight to its end for an element inserted
+     * after the document started.
      * @param size - rendered pixel size.
-     * @param running - whether the ring should already be emptying.
-     * @returns the undo SVG.
+     * @param fading - whether the window is already running.
+     * @returns the caret SVG.
      */
-    function undoMark(size, running) {
-      const circumference = 2 * Math.PI * 10.5
+    function undoGlyph(size, fading) {
       return h('svg', {
         width: size, height: size, viewBox: '0 0 24 24', fill: 'none',
-        stroke: 'currentColor', 'aria-hidden': true, focusable: 'false', style: { display: 'block' },
-      },
-      h('circle', {
-        cx: 12, cy: 12, r: 10.5, strokeWidth: 1.25, opacity: 0.4,
-        strokeDasharray: circumference,
-        strokeDashoffset: running === true ? circumference : 0,
-        style: { transition: running === true ? `stroke-dashoffset ${UNDO_WINDOW_MS}ms linear` : 'none' },
-      }),
-      h('path', {
-        d: UNDO_ARROW, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round',
-      }))
+        stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round',
+        'aria-hidden': true, focusable: 'false',
+        style: {
+          display: 'block',
+          opacity: fading === true ? 0.4 : 1,
+          transition: fading === true ? `opacity ${UNDO_WINDOW_MS}ms linear` : 'none',
+        },
+      }, h('path', { d: UNDO_ARROW }))
     }
+
 
     function spinner(size) {
       return h('svg', {
@@ -425,7 +423,7 @@ window.__ModuleLoader__.load({
       const [message, setMessage] = React.useState('')
       const [undo, setUndo] = React.useState(null)
       const [undoLeft, setUndoLeft] = React.useState(0)
-      const [ringRun, setRingRun] = React.useState(false)
+      const [fading, setFading] = React.useState(false)
       const [summary, setSummary] = React.useState('')
       const [elapsed, setElapsed] = React.useState(0)
       const active = React.useRef(undefined)
@@ -456,14 +454,14 @@ window.__ModuleLoader__.load({
         if (phase !== 'plain') setUndo(null)
       }, [phase])
 
-      // Paint the full ring first, then let the transition empty it, so the
-      // countdown starts from a visible circle instead of jumping.
+      // Start the fade one frame after mount, so the caret is painted at full
+      // strength before the transition takes over.
       React.useEffect(() => {
         if (undo === null) {
-          setRingRun(false)
+          setFading(false)
           return undefined
         }
-        const frame = requestAnimationFrame(() => setRingRun(true))
+        const frame = requestAnimationFrame(() => setFading(true))
         return () => cancelAnimationFrame(frame)
       }, [undo])
 
@@ -558,8 +556,6 @@ window.__ModuleLoader__.load({
 
       const color = message !== ''
         ? 'var(--dsw-alias-state-error-primary)'
-        : undo !== null ? 'var(--dsw-alias-state-success-primary)'
-        : busy ? 'var(--dsw-alias-label-primary)'
         : disabled ? 'var(--dsw-alias-state-idle-primary)'
         : hover ? 'var(--dsw-alias-brand-primary)' : 'var(--dsw-alias-label-primary)'
 
@@ -600,7 +596,7 @@ window.__ModuleLoader__.load({
             transform: hover && !disabled ? 'scale(1.06)' : 'none',
             transition: 'background 120ms ease, color 120ms ease, filter 160ms ease, transform 160ms ease',
           },
-        }, undo !== null ? undoMark(18, ringRun) : busy ? spinner(18) : sparkleMark(18, hover && !disabled, flatMark)))
+        }, undo !== null ? undoGlyph(18, fading) : busy ? spinner(18) : sparkleMark(18, hover && !disabled, flatMark)))
     }
 
     /* ------------------------------------------------------------------ *
