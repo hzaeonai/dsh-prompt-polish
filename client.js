@@ -252,6 +252,8 @@ window.__ModuleLoader__.load({
         failed: 'Polish failed',
         emptyResult: 'The model returned no text',
         done: 'Prompt polished',
+        undo: 'Undo polish',
+        undoTip: 'to undo',
         tooLong: 'The draft is longer than 12000 characters. Shorten it, then polish.',
         truncated: 'The answer hit the model output limit. Switch model or shorten the draft.',
         timedOut: 'The polish request timed out. Try again or shorten the draft.',
@@ -283,6 +285,8 @@ window.__ModuleLoader__.load({
         failed: '润色失败',
         emptyResult: '模型没有返回内容',
         done: '已润色',
+        undo: '撤回润色',
+        undoTip: '内可撤回',
         tooLong: '草稿超过 12000 字，请先缩短再润色',
         truncated: '输出达到模型输出上限被截断，换个模型或缩短草稿再试',
         timedOut: '润色请求超时，请重试或缩短草稿',
@@ -307,12 +311,15 @@ window.__ModuleLoader__.load({
       },
     }
 
-    const CHECK = 'M20 6 9 17l-5-5'
-
     // Mirrors the Host guard: the same draft limit and the same wait before the
     // control gives up on a request the model never answers.
     const DRAFT_LIMIT = 12000
     const REQUEST_TIMEOUT_MS = 90000
+
+    // After a rewrite the button turns into Undo for a moment, so a draft the
+    // user does not like costs one click instead of a manual restore. The same
+    // wait keeps the next polish from overwriting the result too eagerly.
+    const UNDO_WINDOW_MS = 5000
 
     // Navigation-sized sparkle: runs to the viewBox edges so it reads at the
     // same weight as the other 16px settings glyphs (the composer mark's
@@ -355,12 +362,36 @@ window.__ModuleLoader__.load({
         }) : null))
     }
 
-    function icon(size, stroke, path = CHECK) {
+    // Undo caret plus a countdown ring: the ring empties over the window, so the
+    // remaining time is visible without a permanent caption.
+    const UNDO_ARROW = 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H9'
+
+    /**
+     * The undo mark with its countdown ring.
+     *
+     * The ring is driven by a CSS transition set one frame after mount. An
+     * SMIL `animate` would not do: its default `begin="0s"` refers to the
+     * document timeline, so an element inserted seconds later finishes the
+     * animation immediately instead of counting down.
+     * @param size - rendered pixel size.
+     * @param running - whether the ring should already be emptying.
+     * @returns the undo SVG.
+     */
+    function undoMark(size, running) {
+      const circumference = 2 * Math.PI * 10.5
       return h('svg', {
         width: size, height: size, viewBox: '0 0 24 24', fill: 'none',
-        stroke: 'currentColor', strokeWidth: stroke, strokeLinecap: 'round', strokeLinejoin: 'round',
-        'aria-hidden': true, focusable: 'false', style: { display: 'block' },
-      }, h('path', { d: path }))
+        stroke: 'currentColor', 'aria-hidden': true, focusable: 'false', style: { display: 'block' },
+      },
+      h('circle', {
+        cx: 12, cy: 12, r: 10.5, strokeWidth: 1.25, opacity: 0.4,
+        strokeDasharray: circumference,
+        strokeDashoffset: running === true ? circumference : 0,
+        style: { transition: running === true ? `stroke-dashoffset ${UNDO_WINDOW_MS}ms linear` : 'none' },
+      }),
+      h('path', {
+        d: UNDO_ARROW, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round',
+      }))
     }
 
     function spinner(size) {
@@ -392,7 +423,9 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = React.useState(false)
       const [hover, setHover] = React.useState(false)
       const [message, setMessage] = React.useState('')
-      const [done, setDone] = React.useState(false)
+      const [undo, setUndo] = React.useState(null)
+      const [undoLeft, setUndoLeft] = React.useState(0)
+      const [ringRun, setRingRun] = React.useState(false)
       const [summary, setSummary] = React.useState('')
       const [elapsed, setElapsed] = React.useState(0)
       const active = React.useRef(undefined)
@@ -417,16 +450,57 @@ window.__ModuleLoader__.load({
         return () => clearTimeout(timer)
       }, [message])
 
+      // Sending or queueing the draft ends the window: restoring the old text
+      // into a composer that is already busy would fight the send.
       React.useEffect(() => {
-        if (!done) return undefined
-        const timer = setTimeout(() => setDone(false), 1800)
-        return () => clearTimeout(timer)
-      }, [done])
+        if (phase !== 'plain') setUndo(null)
+      }, [phase])
+
+      // Paint the full ring first, then let the transition empty it, so the
+      // countdown starts from a visible circle instead of jumping.
+      React.useEffect(() => {
+        if (undo === null) {
+          setRingRun(false)
+          return undefined
+        }
+        const frame = requestAnimationFrame(() => setRingRun(true))
+        return () => cancelAnimationFrame(frame)
+      }, [undo])
+
+      React.useEffect(() => {
+        if (undo === null) {
+          setUndoLeft(0)
+          return undefined
+        }
+        const tick = () => {
+          const left = Math.max(0, Math.ceil((undo.expireAt - Date.now()) / 1000))
+          setUndoLeft(left)
+          if (left <= 0) setUndo(null)
+        }
+        tick()
+        const timer = setInterval(tick, 250)
+        return () => clearInterval(timer)
+      }, [undo])
 
       const blocked = Array.isArray(occurrences) && occurrences.length > 0
-      const disabled = busy || blocked || phase !== 'plain' || draft.trim() === ''
+      const disabled = undo === null && (busy || blocked || phase !== 'plain' || draft.trim() === '')
+
+      // Undo simply restores the draft this button replaced; the window is
+      // short enough that no confirmation step is warranted.
+      const onUndo = () => {
+        const snapshot = undo
+        setUndo(null)
+        if (snapshot === null) return
+        inputActions.setDraft(snapshot.before)
+        setSummary('')
+        setMessage('')
+      }
 
       const onClick = async () => {
+        if (undo !== null) {
+          onUndo()
+          return
+        }
         if (disabled) return
         if (draft.length > DRAFT_LIMIT) {
           setMessage(t('tooLong'))
@@ -442,7 +516,7 @@ window.__ModuleLoader__.load({
         }, REQUEST_TIMEOUT_MS)
         setBusy(true)
         setMessage('')
-        setDone(false)
+        setUndo(null)
         setSummary('')
         try {
           const result = await refine({ text: before, selection }, controller.signal)
@@ -466,7 +540,7 @@ window.__ModuleLoader__.load({
           }
           inputActions.setDraft(text)
           setSummary(`${t('done')} · ${before.length} → ${text.length}`)
-          setDone(true)
+          setUndo({ before, after: text, expireAt: Date.now() + UNDO_WINDOW_MS })
         } catch (error) {
           if (timedOut) setMessage(t('timedOut'))
           else if (!controller.signal.aborted) setMessage(error?.message ?? t('failed'))
@@ -479,11 +553,12 @@ window.__ModuleLoader__.load({
 
       const tooltip = busy ? `${t('busy')}${elapsed > 0 ? ` ${elapsed}s` : ''}` : message !== ''
         ? `${t('failed')}: ${message}`
-        : draft.trim() === '' ? t('empty') : blocked ? t('blocked') : phase !== 'plain' ? t('locked') : done ? summary : t('label')
+        : undo !== null ? `${summary} · ${undoLeft}s ${t('undoTip')}`
+        : draft.trim() === '' ? t('empty') : blocked ? t('blocked') : phase !== 'plain' ? t('locked') : t('label')
 
       const color = message !== ''
         ? 'var(--dsw-alias-state-error-primary)'
-        : done ? 'var(--dsw-alias-state-success-primary)'
+        : undo !== null ? 'var(--dsw-alias-state-success-primary)'
         : busy ? 'var(--dsw-alias-label-primary)'
         : disabled ? 'var(--dsw-alias-state-idle-primary)'
         : hover ? 'var(--dsw-alias-brand-primary)' : 'var(--dsw-alias-label-primary)'
@@ -499,7 +574,7 @@ window.__ModuleLoader__.load({
         h('button', {
           type: 'button',
           title: tooltip,
-          'aria-label': t('label'),
+          'aria-label': undo !== null ? t('undo') : t('label'),
           'aria-busy': busy ? 'true' : undefined,
           disabled,
           onClick,
@@ -519,11 +594,13 @@ window.__ModuleLoader__.load({
             background: hover && !disabled ? 'var(--dsw-alias-interactive-bg-hover)' : 'transparent',
             color,
             cursor: disabled ? 'default' : 'pointer',
-            filter: hover && !disabled ? 'drop-shadow(0 0 5px rgba(124, 92, 255, 0.45))' : 'none',
+            // Undo already carries the success colour and a countdown ring; the
+            // violet halo belongs to the sparkle only.
+            filter: hover && !disabled && undo === null ? 'drop-shadow(0 0 5px rgba(124, 92, 255, 0.45))' : 'none',
             transform: hover && !disabled ? 'scale(1.06)' : 'none',
             transition: 'background 120ms ease, color 120ms ease, filter 160ms ease, transform 160ms ease',
           },
-        }, done ? icon(18, 2, CHECK) : busy ? spinner(18) : sparkleMark(18, hover && !disabled, flatMark)))
+        }, undo !== null ? undoMark(18, ringRun) : busy ? spinner(18) : sparkleMark(18, hover && !disabled, flatMark)))
     }
 
     /* ------------------------------------------------------------------ *
